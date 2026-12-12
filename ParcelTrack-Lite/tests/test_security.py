@@ -163,6 +163,36 @@ def test_rider_restrictions_assignment_and_dashboard(setup):
     assert summary['counts']['Assigned']==1 and summary['counts']['Registered']==1
 
 
+def test_admin_assignment_rejects_sql_injection_parcel_id(setup):
+    client,_,_,_,ta,rid,_=seed(setup)
+    attack=client.post('/admin/parcels/1%20OR%201%3D1/assign',
+                       json={'rider_id':rid},headers=auth(ta))
+    assert attack.status_code==422
+    assert attack.json()=={'detail':'Invalid request input.'}
+
+
+def test_failed_delivery_with_proof_updates_history_and_dashboard(setup):
+    client,dbpath,s1,_,ta,rid,tr=seed(setup)
+    pid=parcel(client,s1).json()['parcel_id']
+    assert client.post(f'/admin/parcels/{pid}/assign',headers=auth(ta),
+                       json={'rider_id':rid}).status_code==200
+    assert client.post(f'/rider/parcels/{pid}/status',headers=auth(tr),
+                       data={'status':'Out for Delivery'}).status_code==200
+    failed=client.post(f'/rider/parcels/{pid}/status',headers=auth(tr),
+                       data={'status':'Failed'},
+                       files={'proof':('proof.png',png_file(),'image/png')})
+    assert failed.status_code==200
+    detail=client.get(f'/parcels/{pid}',headers=auth(s1)).json()
+    assert [row['status'] for row in detail['history']]==[
+        'Registered','Assigned','Out for Delivery','Failed']
+    counts=client.get('/admin/dashboard',headers=auth(ta)).json()['counts']
+    assert counts['Failed']==1 and counts['Delivered']==0
+    conn=db_connection(dbpath)
+    events=[row['event'] for row in conn.execute('SELECT event FROM audit_logs')]
+    conn.close()
+    assert 'status_failed' in events
+
+
 def test_status_requires_assignment_transition_and_image(setup):
     client,dbpath,s1,_,ta,rid,tr=seed(setup)
     a=parcel(client,s1).json()['parcel_id']
@@ -188,6 +218,8 @@ def test_status_requires_assignment_transition_and_image(setup):
     assert client.get(f'/parcels/{a}/proof').status_code==401
     detail=client.get(f'/parcels/{a}',headers=auth(s1)).json()
     assert [x['status'] for x in detail['history']]==['Registered','Assigned','Out for Delivery','Delivered']
+    counts=client.get('/admin/dashboard',headers=auth(ta)).json()['counts']
+    assert counts['Delivered']==1 and counts['Out for Delivery']==0
     conn=db_connection(dbpath)
     events=[r['event'] for r in conn.execute('SELECT event FROM audit_logs')]
     assert 'status_delivered' in events and 'login_success' in events
