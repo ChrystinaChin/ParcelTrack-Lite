@@ -6,7 +6,7 @@ Owner M1: __________________ · Matric #: ________________
 
 Owner M2: __________________ · Matric #: ________________
 
-Owner M3: __________________ · Matric #: ________________
+Owner M3: Md Abu Zarif Hossain · Matric #: 297222
 
 ## Member 1 — Login and User Management
 
@@ -57,6 +57,13 @@ Owner M3: __________________ · Matric #: ________________
 | M3-11 | Admin dashboard as Rider | HTTP 403 | PASS |
 | M3-12 | Status history and audit records | Registered → Assigned → Out for Delivery → Delivered, actor/timestamp logged | PASS |
 | M3-13 | Delivered parcel closed 13 months ago, run retention CLI | Recipient anonymized, private photo deleted | PASS |
+| M3-14 | Admin assignment with SQL-injection text in parcel ID (`1 OR 1=1`) | HTTP 422 with generic validation message; no assignment occurs | PASS |
+| M3-15 | Rider marks an assigned parcel Failed with a valid PNG | Status history and audit log record Failed; dashboard Failed count increments | PASS |
+
+### Local automated verification (11 December 2026)
+
+- `python -m pytest -q` — 15 passed. The suite uses temporary SQLite databases and fictional accounts.
+- M3 checks cover role restrictions, active parcel assignment, rider ownership, invalid status and transition attempts, missing/malicious/oversized proof photos, valid proof retrieval, Delivered and Failed outcomes, status/audit history, current dashboard counts, and SQL-injection text in a parcel ID.
 
 ## Manual demonstration records (fill in for grading)
 
@@ -66,8 +73,8 @@ Owner M3: __________________ · Matric #: ________________
 | M1 | | `<script>` entered in name field | Escaped text shown | | |
 | M2 | | `<script>alert(1)</script>` recipient name | Displayed literally, no alert | | |
 | M2 | | Change `id` in parcel URL | No other Seller parcel data | | |
-| M3 | | Upload `proof.php` through Rider browser | Upload rejected | | |
-| M3 | | Submit valid photo and view Admin dashboard | Counts updated | | |
+| M3 | Md Abu Zarif Hossain | Submit fake PHP content as `proof.jpg` to the Rider status endpoint | HTTP 400; status remains unchanged | PASS — automated API test; browser walkthrough reserved for live presentation | 11 Dec 2026 |
+| M3 | Md Abu Zarif Hossain | Submit a valid PNG with Failed outcome, then view Admin dashboard | Failed status/history saved and Failed count increments | PASS — automated API test; browser walkthrough reserved for live presentation | 11 Dec 2026 |
 
 ### Verified browser-to-database smoke checks (5 November 2026)
 

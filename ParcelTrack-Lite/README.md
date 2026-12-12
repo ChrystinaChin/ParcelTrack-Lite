@@ -4,6 +4,12 @@ A working course project for KirimCepat Sdn. Bhd., based on `ParcelTrack_case_st
 
 **Stack:** Python 3.11+ / FastAPI API · SQLite database · PHP 8.2+ frontend · CSS · Git/GitHub.
 
+## Project documents
+
+- [Security test cases](docs/TEST_CASES.md) — expected outcomes and automated results for each module.
+- [Module 3 demo guide](docs/MODULE3_DEMO.md) — walkthrough for the delivery and dashboard module.
+- [Security notes](SECURITY.md) — trust boundaries, security controls, and operational constraints.
+
 ## Architecture
 
 ```
@@ -90,6 +96,17 @@ php -d upload_max_filesize=4M -d post_max_size=4M -S 127.0.0.1:8080 -t php/publi
 - Audit logs record events and user IDs but no passwords, recipient addresses or full payloads.
 - **12-month retention:** run `python -m api.cli anonymize` **every day** using Windows Task Scheduler or cron. This anonymizes recipient details of terminal-state parcels and deletes associated photos. The project cannot enforce the deadline if the job is never scheduled.
 - Only fictional test data should be used for assignment testing. Admin accounts are generated interactively; no credentials are bundled.
+
+## Run the security tests
+
+Install the development dependencies and run the isolated security suite from the repository root:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The tests use temporary SQLite databases and fictional accounts; they do not modify `instance/parceltrack.sqlite3`.
 
 ## Production considerations
 
