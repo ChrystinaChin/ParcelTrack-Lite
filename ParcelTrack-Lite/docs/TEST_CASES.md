@@ -65,6 +65,13 @@ Owner M3: Md Abu Zarif Hossain · Matric #: 297222
 - `python -m pytest -q` — 15 passed. The suite uses temporary SQLite databases and fictional accounts.
 - M3 checks cover role restrictions, active parcel assignment, rider ownership, invalid status and transition attempts, missing/malicious/oversized proof photos, valid proof retrieval, Delivered and Failed outcomes, status/audit history, current dashboard counts, and SQL-injection text in a parcel ID.
 
+### Module 3 verification (13 December 2026)
+
+- `python -m pytest -q` — **PASS: 15 passed** using isolated temporary databases. One dependency deprecation warning was reported by Starlette’s TestClient integration.
+- Admin assignment and dashboard counts, rider ownership restrictions, the Assigned → Out for Delivery → Delivered/Failed workflows, required and valid proof uploads, status history, and audit events were verified by the automated API suite.
+- Negative security cases for unauthorized assignment, access to another rider’s parcel, invalid transitions, missing/fake/oversized images, and parcel-ID injection were verified by the automated API suite.
+- Browser visual inspection and a live PHP-to-API walkthrough were **not verified** in this run: the local application did not respond at `127.0.0.1:8080`. No browser demonstration result is claimed here.
+
 ## Manual demonstration records (fill in for grading)
 
 | Module | Owner name | Browser/server test input | Expected result | Actual result | Date |

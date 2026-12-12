@@ -1,29 +1,13 @@
-# Module 3 live demo
+# Module 3 presentation
 
-**Owner:** Md Abu Zarif Hossain  
-**Matric number:** 297222  
-**Target length:** 2–3 minutes
+Hi, I’m Md Abu Zarif Hossain, and my part of ParcelTrack Lite is Module 3: delivery updates and the admin dashboard.
 
-Use only the fictional preview records. Do not demonstrate with real recipient details.
+In the admin workspace, I can see parcel totals grouped by delivery status and review the parcel queue. An administrator can assign an open parcel to an active rider. The parcel then appears in that rider’s “My Deliveries” workspace.
 
-## Run-through
+From the rider workspace, the rider can move an assigned parcel to “Out for Delivery” and then record a final outcome as “Delivered” or “Failed.” A proof image is required for a final outcome. The application accepts valid JPG or PNG images within the size limit and keeps those images in private storage.
 
-1. **Introduce the module (15 seconds).** “Module 3 handles admin rider assignment and the rider delivery workflow. It records each status change with the acting user and time, and requires a validated proof image for a final outcome.”
-2. **Show the admin dashboard (25 seconds).** Point out the five status totals and parcel queue. Open a Registered parcel and note its numeric parcel ID.
-3. **Assign a rider (25 seconds).** Return to the dashboard, enter the parcel ID, choose an active rider, and submit. Show the parcel as Assigned.
-4. **Show the rider workflow (45 seconds).** Sign in as that rider. Show the assigned parcel and mark it Out for Delivery. Then select Delivered or Failed, attach a small valid JPG/PNG, and save.
-5. **Show the saved result (25 seconds).** Sign back in as Admin. Show the updated status/count and open parcel details to show the status history.
-6. **Explain security evidence (30 seconds).** Summarize the automated checks: a Rider cannot assign parcels; a Rider cannot read another rider’s parcel; invalid transitions and missing proof are rejected; fake and oversized images are rejected; parcel-ID injection receives a generic validation response. Mention that the API enforces roles independently of the page navigation.
+Each change is saved with its time and the account that made it. The parcel history shows the sequence from registration through assignment and delivery, while the admin dashboard reflects the updated status totals.
 
-## Evidence in the repository
+I also added server-side checks for the delivery workflow. The API restricts assignment to administrators, limits riders to their own parcels, rejects invalid status changes, and validates proof images. The automated security suite covers these cases, including fake and oversized images, missing proof, access restrictions, and parcel-ID injection.
 
-- `api/modules/m3_delivery.py` implements server-side assignment, rider ownership checks, status transitions, photo validation/storage, and status/audit history.
-- [tests/test_security.py](../tests/test_security.py) contains the automated cases. Run them with `python -m pytest -q` after installing [requirements-dev.txt](../requirements-dev.txt).
-- [TEST_CASES.md](TEST_CASES.md) records expected and actual results. The automated suite passed locally on 11 December 2026; the browser walkthrough above remains for the owner’s live presentation.
-
-## Before presenting
-
-- Start both services using the Quick Start instructions in [README.md](../README.md).
-- Prepare one Registered parcel and one active Rider in the local fictional database.
-- Keep one small, valid JPG/PNG proof image ready.
-- Avoid submitting the final status before the demonstration; the demo record is a terminal state.
+My implementation is in `api/modules/m3_delivery.py` and the Module 3 screens are in `php/src/m3_pages.php`. The related security cases are in [tests/test_security.py](../tests/test_security.py), and the recorded outcomes are in [TEST_CASES.md](TEST_CASES.md).
