@@ -2,7 +2,7 @@
 
 **Project:** STTCK3033 · Three-member case study. **Test environment:** Python FastAPI TestClient, temporary isolated SQLite DB, generated fictional identities and image samples. **Test command:** `python -m pytest -q`. **Owners:** each member must fill in their name/matric number and personally execute and document their module tests.
 
-Owner M1: __________________ · Matric #: ________________
+Owner M1: CHAYARA NUR FADHILA · Matric #:303066
 
 Owner M2: __________________ · Matric #: ________________
 
