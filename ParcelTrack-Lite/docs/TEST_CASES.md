@@ -72,6 +72,14 @@ Owner M3: Md Abu Zarif Hossain · Matric #: 297222
 - Negative security cases for unauthorized assignment, access to another rider’s parcel, invalid transitions, missing/fake/oversized images, and parcel-ID injection were verified by the automated API suite.
 - Browser visual inspection and a live PHP-to-API walkthrough were **not verified** in this run: the local application did not respond at `127.0.0.1:8080`. No browser demonstration result is claimed here.
 
+### Module 3 verification (17 December 2026)
+
+- **PASS** — `python -m pytest -q`: 15 passed, with one Starlette dependency deprecation warning.
+- **PASS** — PHP syntax checks for all PHP files.
+- **PASS** — Local PHP-to-API smoke checks using a temporary database. Admin and rider pages rendered, assignments and both final outcomes were saved, status history and authorized proof downloads were available, and the dashboard rendered the updated records.
+- **PASS** — The smoke checks rejected missing CSRF tokens, rider access to another rider’s parcel, and missing, fake, and oversized proof uploads. The API suite also covered invalid transitions and parcel-ID injection.
+- The smoke checks inspected HTTP responses and saved data. Visual appearance and hover behavior were not checked in a browser during this run.
+
 ## Manual demonstration records (fill in for grading)
 
 | Module | Owner name | Browser/server test input | Expected result | Actual result | Date |
