@@ -29,14 +29,71 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $page=$res['status']===201?'login':'register'; break;
         case 'login':
             $res=api_request('POST','/auth/login',[
-                'email'=>(string)($_POST['email']??''),'password'=>(string)($_POST['password']??'')]);
+                'email'=>(string)($_POST['email']??''),
+                'password'=>(string)($_POST['password']??'')]);
+
+            if ($res['status']===200 && isset($res['data']['mfa_required'])) {
+                $_SESSION['mfa_challenge']=$res['data']['challenge'];
+                $page='otp';
+            } elseif ($res['status']===200 && isset($res['data']['token'])) {
+                session_regenerate_id(true);
+                $_SESSION['csrf']=bin2hex(random_bytes(32));
+                $_SESSION['token']=$res['data']['token'];
+                $_SESSION['role']=$res['data']['user']['role'];
+                $page='mfa';
+            } else $page='login';
+            break;
+        case 'verify-otp':
+            $challenge=(string)($_SESSION['mfa_challenge']??'');
+            $res=api_request('POST','/auth/login/verify-otp?challenge='.urlencode($challenge),[
+                'otp'=>(string)($_POST['otp']??'')]);
             if ($res['status']===200 && isset($res['data']['token'])) {
+                unset($_SESSION['mfa_challenge']);
                 session_regenerate_id(true);
                 $_SESSION['csrf']=bin2hex(random_bytes(32));
                 $_SESSION['token']=$res['data']['token'];
                 $_SESSION['role']=$res['data']['user']['role'];
                 $page=match(role()){'seller'=>'seller','rider'=>'rider','admin'=>'admin',default=>'track'};
-            } else $page='login';
+            } else $page='otp';
+            break;
+                    case 'mfa-setup':
+            login_required(['seller','rider','admin']);
+            $res=api_request('POST','/auth/mfa/setup');
+            if ($res['status']===200) {
+                $_SESSION['mfa_secret']=$res['data']['secret']??'';
+                $_SESSION['mfa_qr']=$res['data']['qr_code']??'';
+            } else {
+                flash(problem($res),'error');
+            }
+            $page='mfa';
+            break;
+
+        case 'mfa-enable':
+            login_required(['seller','rider','admin']);
+            $res=api_request('POST','/auth/mfa/enable',[
+                'otp'=>(string)($_POST['otp']??'')
+            ]);
+            if ($res['status']===200) {
+                unset($_SESSION['mfa_secret'],$_SESSION['mfa_qr']);
+                flash('Two-factor authentication enabled successfully.');
+            } else {
+                flash(problem($res),'error');
+            }
+            $page='mfa';
+            break;
+
+        case 'mfa-disable':
+            login_required(['seller','rider','admin']);
+            $res=api_request('POST','/auth/mfa/disable',[
+                'current_password'=>(string)($_POST['current_password']??''),
+                'otp'=>(string)($_POST['otp']??'')
+            ]);
+            if ($res['status']===200) {
+                flash('Two-factor authentication disabled.');
+            } else {
+                flash(problem($res),'error');
+            }
+            $page='mfa';
             break;
         case 'logout':
             if (isset($_SESSION['token'])) api_request('POST','/auth/logout');
@@ -134,6 +191,8 @@ if ($page==='proof') {
 }
 switch ($page) {
     case 'login':page_login();break;
+    case 'otp':page_otp();break;
+    case 'mfa':page_mfa();break;
     case 'register':page_register();break;
     case 'password':page_password();break;
     case 'riders':page_riders();break;

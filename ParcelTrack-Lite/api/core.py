@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from argon2 import PasswordHasher
+from cryptography.fernet import Fernet, InvalidToken
 from argon2.exceptions import VerifyMismatchError, VerificationError
 from fastapi import Depends, HTTPException, Request
 
@@ -95,6 +96,21 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 );
 CREATE TABLE IF NOT EXISTS rate_limits (
  rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, count INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mfa_credentials (
+ user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ secret_encrypted TEXT,
+ pending_secret_encrypted TEXT,
+ enabled INTEGER NOT NULL DEFAULT 0,
+ created_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS mfa_challenges (
+ challenge_hash TEXT PRIMARY KEY,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ purpose TEXT NOT NULL,
+ expires_at INTEGER NOT NULL,
+ attempts INTEGER NOT NULL DEFAULT 0
 );
 '''
 
@@ -225,3 +241,26 @@ def parcel_access(conn: sqlite3.Connection, parcel_id: int, user: dict) -> sqlit
 def parcel_dict(row: sqlite3.Row) -> dict:
     return {k: row[k] for k in ('id','tracking_number','seller_id','rider_id','recipient_name',
                                'recipient_phone','recipient_address','weight_grams','status','created_at','updated_at')}
+def _mfa_fernet():
+    key = os.environ.get('MFA_ENCRYPTION_KEY')
+
+    if not key:
+        raise RuntimeError('MFA_ENCRYPTION_KEY is not configured.')
+
+    try:
+        return Fernet(key.encode('ascii'))
+    except (ValueError, UnicodeEncodeError) as exc:
+        raise RuntimeError('Invalid MFA encryption key.') from exc
+
+
+def encrypt_mfa_secret(secret: str) -> str:
+    encrypted = _mfa_fernet().encrypt(secret.encode('utf-8'))
+    return encrypted.decode('ascii')
+
+
+def decrypt_mfa_secret(encrypted: str) -> str:
+    try:
+        decrypted = _mfa_fernet().decrypt(encrypted.encode('ascii'))
+        return decrypted.decode('utf-8')
+    except (InvalidToken, ValueError, UnicodeEncodeError) as exc:
+        raise ValueError('Unable to decrypt MFA secret.') from exc

@@ -55,8 +55,7 @@ header('X-Frame-Options: DENY');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header('Cache-Control: no-store, max-age=0');
-header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-if ($secure) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+header("Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");if ($secure) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 
 function h(mixed $value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -159,6 +158,7 @@ function render_header(string $title): void {
     if ($role==='public') echo '<a href="'.h(url_for('login')).'">Sign in</a><a href="'.h(url_for('register')).'">Seller sign up</a>';
     else {
         echo '<a href="'.h(url_for('password')).'">Password</a>';
+        echo '<a href="'.h(url_for('mfa')).'">Security / MFA</a>';
         echo '<form class="inline" method="post"><input type="hidden" name="action" value="logout">'; csrf_field();
         echo '<button class="nav-signout" type="submit">Sign out</button></form>';
     }
